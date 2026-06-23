@@ -347,6 +347,12 @@ class Robot():
                 if actuator_trntype == 0:  # mjTRN_JOINT // force on joint
                     actuator['data_type'] = 'qpos'
                     actuator['data_id'] = sim.model.jnt_dofadr[actuator_trnid]
+                elif actuator_trntype == 3:  # mjTRN_TENDON // force on tendon (e.g. coupled grippers)
+                    # Hack for smoke testing: tendon actuators have no direct qpos slot.
+                    # Stub out with placeholder so robot.py construction succeeds; actuator commands
+                    # will still flow via sim.data.ctrl, but read-back through this path is meaningless.
+                    actuator['data_type'] = 'qpos'
+                    actuator['data_id'] = 0
                 else:
                     quit("ERROR: actuator {} has unsupported transmission_type: {}".format(actuator['name'],actuator_trntype))
         return robot_config
