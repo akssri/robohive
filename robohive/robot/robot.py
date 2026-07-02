@@ -348,11 +348,14 @@ class Robot():
                     actuator['data_type'] = 'qpos'
                     actuator['data_id'] = sim.model.jnt_dofadr[actuator_trnid]
                 elif actuator_trntype == 3:  # mjTRN_TENDON // force on tendon (e.g. coupled grippers)
-                    # Hack for smoke testing: tendon actuators have no direct qpos slot.
-                    # Stub out with placeholder so robot.py construction succeeds; actuator commands
-                    # will still flow via sim.data.ctrl, but read-back through this path is meaningless.
-                    actuator['data_type'] = 'qpos'
-                    actuator['data_id'] = 0
+                    # Tendon actuators have no direct qpos slot. Point at the actuator's own
+                    # sim.data.ctrl entry — meaningful "previous state" for process_actuator's
+                    # velocity-limit path, and reset's `if data_type == 'qpos'` check skips
+                    # tendons entirely (which is correct: they have no qpos to reset).
+                    # Previously this used data_type='qpos'/data_id=0, which collided with
+                    # qpos[0] and got clipped to the tendon actuator's pos_range at reset.
+                    actuator['data_type'] = 'ctrl'
+                    actuator['data_id'] = actuator['sim_id']
                 else:
                     quit("ERROR: actuator {} has unsupported transmission_type: {}".format(actuator['name'],actuator_trntype))
         return robot_config
